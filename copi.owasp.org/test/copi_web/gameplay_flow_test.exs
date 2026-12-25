@@ -104,9 +104,17 @@ defmodule CopiWeb.GameplayFlowTest do
     {:ok, first_player_view, _html} =
       live(browser, "/games/#{game.id}/players/#{first_player.id}")
 
+    vote_button = "button[phx-value-dealt_card_id='#{second_player_card.id}']"
+    assert has_element?(first_player_view, "#{vote_button}[aria-pressed=false] .hero-hand-thumb-up")
+
     render_click(first_player_view, "toggle_vote", %{
       "dealt_card_id" => Integer.to_string(second_player_card.id)
     })
+
+    assert has_element?(
+             first_player_view,
+             "#{vote_button}[aria-pressed=true] .hero-hand-thumb-up-solid.text-blue-700"
+           )
 
     assert Repo.get_by(Vote,
              player_id: first_player.id,
